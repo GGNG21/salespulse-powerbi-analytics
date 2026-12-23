@@ -1,0 +1,25 @@
+// Add each measure individually in Power BI Desktop (Modeling > New measure).
+// Currency: USD; Discount is a decimal from 0 to 1.
+Net Sales = SUMX(FactSales, FactSales[Quantity] * FactSales[UnitPrice] * (1 - FactSales[Discount]))
+
+Gross Sales = SUMX(FactSales, FactSales[Quantity] * FactSales[UnitPrice])
+
+Discount Amount = [Gross Sales] - [Net Sales]
+
+Cost of Goods Sold = SUMX(FactSales, FactSales[Quantity] * FactSales[UnitCost])
+
+Gross Profit = [Net Sales] - [Cost of Goods Sold]
+
+Gross Margin % = DIVIDE([Gross Profit], [Net Sales])
+
+Orders = DISTINCTCOUNT(FactSales[OrderID])
+
+Units Sold = SUM(FactSales[Quantity])
+
+Average Order Value = DIVIDE([Net Sales], [Orders])
+
+Previous Month Sales = CALCULATE([Net Sales], DATEADD(DimDate[Date], -1, MONTH))
+
+Sales MoM % = VAR Prior = [Previous Month Sales] RETURN IF(ISBLANK(Prior), BLANK(), DIVIDE([Net Sales] - Prior, Prior))
+
+Region Track Remaining = VAR MaxRegionSales = MAXX(ALLSELECTED(DimRegion[Region]), CALCULATE([Net Sales])) RETURN MAX(0, MaxRegionSales - [Net Sales])
